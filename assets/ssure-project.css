@@ -83,7 +83,7 @@ a { color: inherit; }
 .ssure-venue {
   margin: 0 0 15px;
   color: var(--ssure-muted);
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 650;
   letter-spacing: .08em;
   text-transform: uppercase;
@@ -112,8 +112,8 @@ a { color: inherit; }
   text-wrap: pretty;
 }
 .ssure-hero-banner {
-  width: min(100%, 1080px);
-  margin: 40px 0 0;
+  width: min(100%, 920px);
+  margin: 32px 0 0;
   overflow: hidden;
   border: 1px solid var(--ssure-border);
   border-radius: 8px;
