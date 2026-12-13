@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en" data-template="article" data-theme="light">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#ffffff">
+    <meta name="citation_title" content="S-SURE: Recovering Multiple Forgotten Samples from Noisy Machine Unlearning">
+    <meta name="citation_author" content="Hoang-Trung Le-Pham">
+    <meta name="citation_author" content="Kim-Hung Le">
+    <meta name="citation_publication_date" content="2027">
+    <meta name="citation_conference_title" content="AAAI Conference on Artificial Intelligence">
+    <link rel="canonical" href="{{ page.url | absolute_url }}">
+    <link rel="icon" type="image/png" href="{{ '/assets/site-logo.png' | relative_url }}">
+    <link rel="stylesheet" href="{{ '/assets/ssure-project.css' | relative_url }}?v={{ site.time | date: '%s' }}">
+    {% seo %}
+    <script>
+      try {
+        const savedTheme = localStorage.getItem('ssure-theme');
+        if (savedTheme === 'light' || savedTheme === 'dark') {
+          document.documentElement.dataset.theme = savedTheme;
+        }
+      } catch (_) {}
+    </script>
+    <script>
+      window.MathJax = {
+        tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] },
+        svg: { fontCache: 'global' }
+      };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+  </head>
+  <body>
+    <a class="ssure-skip" href="#article-content">Skip to content</a>
+    <button class="ssure-theme-toggle" id="ssure-theme-toggle" type="button" aria-label="Toggle color theme">◐</button>
+
+    <section class="ssure-hero" aria-labelledby="ssure-title">
+      <p class="ssure-venue">AAAI 2027</p>
+      <h1 id="ssure-title"><span>S-SURE:</span> Recovering Multiple Forgotten Samples from Noisy Machine Unlearning</h1>
+      <p class="ssure-description">Separating and reconstructing individual deleted records from noisy, batched machine-unlearning signals.</p>
+      <figure class="ssure-hero-banner">
+        <img src="{{ '/images/s-sure/method.png' | relative_url }}" alt="S-SURE separates a noisy unlearning signal with regularized ICA and reconstructs the recovered sources.">
+      </figure>
+    </section>
+
+    <header class="ssure-meta" aria-label="Publication information">
+      <div class="ssure-meta-grid">
+        <section class="ssure-meta-column">
+          <h2>Authors</h2>
+          <ul>
+            <li><a href="{{ '/' | relative_url }}">Hoang-Trung Le-Pham</a><sup>1,2</sup></li>
+            <li><a href="mailto:hunglk@uit.edu.vn">Kim-Hung Le</a><sup>1,2</sup></li>
+          </ul>
+        </section>
+        <section class="ssure-meta-column">
+          <h2>Affiliations</h2>
+          <ol>
+            <li><sup>1</sup>University of Information Technology</li>
+            <li><sup>2</sup>Vietnam National University, Ho Chi Minh City</li>
+          </ol>
+        </section>
+        <section class="ssure-meta-column">
+          <h2>Published</h2>
+          <p>December 13, 2026</p>
+          <p class="ssure-meta-sub">Accepted at AAAI 2027</p>
+        </section>
+        <section class="ssure-meta-column">
+          <h2>Resources</h2>
+          <div class="ssure-resource-links">
+            <a href="https://github.com/Trunkg0d/S-SURE">⌘ Code</a>
+            <button id="ssure-open-citation" type="button">Cite</button>
+          </div>
+        </section>
+      </div>
+    </header>
+
+    <div class="ssure-content-grid">
+      <aside class="ssure-toc" aria-label="Contents">
+        <p>Contents</p>
+        <nav>
+          <a href="#tldr">TL;DR</a>
+          <a href="#introduction">1. Introduction</a>
+          <a href="#threat-model">2. Threat model</a>
+          <a href="#method">3. S-SURE</a>
+          <a href="#evaluation">4. Evaluation</a>
+          <a href="#reproducibility">5. Reproducibility</a>
+          <a href="#limitations">6. Limitations</a>
+        </nav>
+      </aside>
+      <main id="article-content" class="ssure-article">
+        {{ content }}
+      </main>
+    </div>
+
+    <footer class="ssure-footer">
+      <div>
+        <h2>S-SURE</h2>
+        <p>Recovering Multiple Forgotten Samples from Noisy Machine Unlearning.</p>
+      </div>
+      <div class="ssure-footer-links">
+        <a href="{{ '/' | relative_url }}">Hoang-Trung Le-Pham</a>
+        <a href="https://github.com/Trunkg0d/S-SURE">GitHub</a>
+        <a href="{{ '/writing/' | relative_url }}">More writing</a>
+      </div>
+    </footer>
+
+    <dialog class="ssure-citation-dialog" id="ssure-citation-dialog" aria-labelledby="ssure-citation-title">
+      <div class="ssure-dialog-head">
+        <h2 id="ssure-citation-title">Cite S-SURE</h2>
+        <button id="ssure-close-citation" type="button" aria-label="Close citation">×</button>
+      </div>
+      <pre id="ssure-bibtex"><code>@inproceedings{lepham2027ssure,
+  title     = {S-SURE: Recovering Multiple Forgotten Samples
+               from Noisy Machine Unlearning},
+  author    = {Le-Pham, Hoang-Trung and Le, Kim-Hung},
+  booktitle = {Proceedings of the AAAI Conference on Artificial Intelligence},
+  year      = {2027}
+}</code></pre>
+      <button class="ssure-copy-button" id="ssure-copy-citation" type="button">Copy BibTeX</button>
+    </dialog>
+
+    <script src="{{ '/assets/ssure-project.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
+  </body>
+</html>

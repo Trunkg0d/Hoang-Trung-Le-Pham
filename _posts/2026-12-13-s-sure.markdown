@@ -1,0 +1,174 @@
+---
+layout: ssure_project
+title: "S-SURE: Recovering Multiple Forgotten Samples from Noisy Machine Unlearning"
+date: 2026-12-13 00:00:00 +0700
+description: "S-SURE separates individual deleted records from noisy, batched machine-unlearning signals using Frobenius-regularized independent component analysis."
+reading_time: "8 min read"
+writing_order: 0
+status: published
+status_label: "AAAI 2027"
+show_toc: false
+content_origin: near-slop
+content_origin_label: "Near Slop"
+content_origin_note: "Project page generated from the authors' paper and edited against the final manuscript"
+categories: research security machine-unlearning
+permalink: /writing/s-sure/
+image: /images/s-sure/method.png
+---
+
+<section class="ssure-tldr" id="tldr">
+  <h2>TL;DR</h2>
+  <ul>
+    <li>Unlearning several samples at once mixes their contributions into one observed signal.</li>
+    <li>S-SURE treats recovery as noisy source separation and uses regularized ICA to separate per-sample features.</li>
+    <li>The evaluation covers deletion batches up to 32 across FC, ConvNet, ResNet18, and ViT-B/16 architectures.</li>
+    <li>The central privacy finding is source-wise recovery and record linkability, even when pixel reconstruction remains limited on deeper models.</li>
+  </ul>
+</section>
+
+<h2 id="introduction">1. Introduction</h2>
+
+Machine unlearning removes the influence of selected training records from a deployed model. The unlearning interface can nevertheless expose artifacts: an attacker may observe the update between the original and approximately unlearned checkpoints, or receive a stronger aggregate gradient-derived signal from an audit interface.
+
+Existing unlearning inversion attacks become difficult to apply when deletion requests are processed in batches. The observable then combines information from several forgotten records, while approximation error and representation drift further contaminate the signal. Recovering a batch is therefore not only an image-inversion problem. It first requires separating the individual sources hidden in the aggregate.
+
+S-SURE addresses this setting by modeling the attacked-layer observation as a noisy linear mixture. The attack separates per-sample feature contributions with independent component analysis and then reconstructs the corresponding inputs.
+
+<div class="ssure-note">
+  <p><strong>Key privacy question.</strong> Can an unlearning provider aggregate deletion requests without exposing which individual records contributed to the resulting update?</p>
+</div>
+
+<h2 id="threat-model">2. Threat model</h2>
+
+We study two white-box leakage regimes. In both cases, the attacker knows the deletion-batch cardinality \(n\), but receives no forgotten labels, training data, or auxiliary in-distribution data.
+
+<div class="ssure-regimes">
+  <article class="ssure-regime">
+    <span class="ssure-label">Primary setting</span>
+    <h3>Approximate checkpoint</h3>
+    <p>The attacker observes the original checkpoint and the checkpoint produced by approximate unlearning. The parameter update contains both forget-set information and structured residual contributions.</p>
+  </article>
+  <article class="ssure-regime">
+    <span class="ssure-label">Stronger diagnostic</span>
+    <h3>Exact oracle</h3>
+    <p>The attacker additionally receives a one-time aggregate gradient-derived signal over the hidden forget batch. This is not a checkpoint-only attack on independently retrained models.</p>
+  </article>
+</div>
+
+The selected layer must have an exploitable linear mixing structure and width \(m \geq n\). These assumptions define the observation channel evaluated in the paper rather than a universal attack on every unlearning deployment.
+
+<h2 id="method">3. S-SURE</h2>
+
+At the attacked layer, S-SURE writes the observed signal as
+
+\[
+G = \widetilde{A}X + N,
+\]
+
+where the rows of \(X\) are per-sample feature sources, \(\widetilde{A}\) contains their mixing coefficients, and \(N\) captures approximation error, retained-data contributions, and representation drift. This view turns multi-sample unlearning inversion into a noisy Blind Source Separation problem.
+
+<figure class="ssure-figure">
+  <img src="{{ '/images/s-sure/method.png' | relative_url }}" alt="S-SURE method overview showing observation, whitening, regularized ICA, and feature inversion.">
+  <figcaption>S-SURE separates the attacked-layer mixture before reconstructing the forgotten inputs.</figcaption>
+</figure>
+
+<div class="ssure-pipeline">
+  <article class="ssure-step">
+    <span class="ssure-label">Step 1</span>
+    <h3>Observe</h3>
+    <p>Extract the architecture-specific attacked-layer signal exposed by the selected leakage regime.</p>
+  </article>
+  <article class="ssure-step">
+    <span class="ssure-label">Step 2</span>
+    <h3>Separate</h3>
+    <p>Center and whiten the mixture, then optimize ICA with a Frobenius penalty on the effective unmixing operator.</p>
+  </article>
+  <article class="ssure-step">
+    <span class="ssure-label">Step 3</span>
+    <h3>Reconstruct</h3>
+    <p>Use input-space sources directly for FC or invert hidden features through the corresponding model.</p>
+  </article>
+</div>
+
+The regularizer acts on \(W_{\mathrm{eff}} = W_{\mathrm{ICA}}W_{\mathrm{white}}\), the complete linear operator applied to the centered observation. It is used as an empirical stabilizer rather than claimed as a universally optimal pointwise regularizer.
+
+<h2 id="evaluation">4. Evaluation</h2>
+
+The experiments cover CIFAR10, CIFAR100, STL10, and LFW using FC, ConvNet, ResNet18, and an ImageNet-pretrained ViT-B/16. Deletion batches contain \(n \in \{8,16,32\}\) forgotten samples, with ten batches evaluated in each reported setting.
+
+<div class="ssure-results">
+  <article class="ssure-result">
+    <span>Approximate checkpoint · FC</span>
+    <strong>75.3%</strong>
+    <p>Average relative PSNR improvement over the stronger evaluated baseline.</p>
+  </article>
+  <article class="ssure-result">
+    <span>Exact oracle · FC</span>
+    <strong>77.6%</strong>
+    <p>Average relative PSNR improvement over the stronger evaluated baseline.</p>
+  </article>
+  <article class="ssure-result">
+    <span>Regularization</span>
+    <strong>+6.72 dB</strong>
+    <p>Largest observed absolute PSNR gain from Frobenius regularization.</p>
+  </article>
+</div>
+
+<div class="ssure-table-wrap">
+  <table class="ssure-table">
+    <thead>
+      <tr><th>Architecture</th><th>Approx.</th><th>Exact+O</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>FC</td><td>75.3%</td><td>77.6%</td></tr>
+      <tr><td>ConvNet</td><td>23.5%</td><td>33.3%</td></tr>
+      <tr><td>ResNet18</td><td>10.0%</td><td>14.7%</td></tr>
+    </tbody>
+  </table>
+</div>
+
+The table reports average relative PSNR improvement over the stronger of Hu-UIA and HRec across the original nine baseline-comparison configurations for each architecture.
+
+<figure class="ssure-figure">
+  <img src="{{ '/images/s-sure/psnr.png' | relative_url }}" alt="PSNR comparison of regularizers for FC and ConvNet under approximate unlearning.">
+  <figcaption>Regularization comparison under approximate unlearning. No regularizer is uniformly optimal across every displayed configuration.</figcaption>
+</figure>
+
+Feature-space evaluation shows that larger deletion batches make source separation and record linkage more difficult without eliminating feature-level leakage. The paper therefore evaluates more than visual fidelity, including source cosine, classification, and record-linkage metrics.
+
+<figure class="ssure-figure">
+  <img src="{{ '/images/s-sure/reconstructions.png' | relative_url }}" alt="Ground-truth STL10 images and reconstructions produced by prior methods and S-SURE.">
+  <figcaption>Representative recovery for eight STL10 samples using the FC model under approximate unlearning.</figcaption>
+</figure>
+
+<h2 id="reproducibility">5. Reproducibility</h2>
+
+The public repository contains the training, unlearning-signal collection, S-SURE attack, feature-inversion, evaluation, and semantic-leakage code used in the paper. Datasets, checkpoints, and generated experiment artifacts are intentionally excluded.
+
+```bash
+git clone https://github.com/Trunkg0d/S-SURE.git
+cd S-SURE
+python3.10 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+
+python train.py --help
+python collect_unlearning_grads.py --help
+python unlearning_attack.py --help
+```
+
+Experiment-affecting hyperparameters are supplied explicitly through the command line. Signal artifacts contain no raw inputs or labels, while evaluator-only ground truth is stored separately for scoring.
+
+<p><a href="https://github.com/Trunkg0d/S-SURE">Open the S-SURE code repository →</a></p>
+
+<h2 id="limitations">6. Scope and limitations</h2>
+
+S-SURE identifies a meaningful privacy risk, but its scope is deliberately bounded:
+
+- The approximate regime assumes white-box access to both original and unlearned checkpoints.
+- The exact-oracle regime assumes release of a one-time aggregate gradient-derived signal.
+- Recovery can degrade when forgotten representations violate ICA source assumptions.
+- Pixel fidelity remains limited on deeper ConvNet, ResNet18, and ViT-B/16 configurations.
+- The results support source-wise recovery and record linkability rather than uniformly high-quality pixel reconstruction.
+
+The corresponding defenses follow directly from the observation channel: prevent simultaneous access to both checkpoints, avoid releasing aggregate gradients over hidden deletion batches, and restrict audit-interface access.
