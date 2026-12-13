@@ -40,7 +40,7 @@ S-SURE addresses this setting by modeling the attacked-layer observation as a no
 
 <h2 id="threat-model">2. Threat model</h2>
 
-We study two white-box leakage regimes. In both cases, the attacker knows the deletion-batch cardinality \(n\), but receives no forgotten labels, training data, or auxiliary in-distribution data.
+We study two white-box leakage regimes. In both cases, the attacker knows the deletion-batch cardinality $n$, but receives no forgotten labels, training data, or auxiliary in-distribution data.
 
 <div class="ssure-regimes">
   <article class="ssure-regime">
@@ -55,17 +55,17 @@ We study two white-box leakage regimes. In both cases, the attacker knows the de
   </article>
 </div>
 
-The selected layer must have an exploitable linear mixing structure and width \(m \geq n\). These assumptions define the observation channel evaluated in the paper rather than a universal attack on every unlearning deployment.
+The selected layer must have an exploitable linear mixing structure and width $m \geq n$. These assumptions define the observation channel evaluated in the paper rather than a universal attack on every unlearning deployment.
 
 <h2 id="method">3. S-SURE</h2>
 
 At the attacked layer, S-SURE writes the observed signal as
 
-\[
+$$
 G = \widetilde{A}X + N,
-\]
+$$
 
-where the rows of \(X\) are per-sample feature sources, \(\widetilde{A}\) contains their mixing coefficients, and \(N\) captures approximation error, retained-data contributions, and representation drift. This view turns multi-sample unlearning inversion into a noisy Blind Source Separation problem.
+where the rows of $X$ are per-sample feature sources, $\widetilde{A}$ contains their mixing coefficients, and $N$ captures approximation error, retained-data contributions, and representation drift. This view turns multi-sample unlearning inversion into a noisy Blind Source Separation problem.
 
 <figure class="ssure-figure">
   <img src="{{ '/images/s-sure/method.png' | relative_url }}" alt="S-SURE method overview showing observation, whitening, regularized ICA, and feature inversion.">
@@ -90,11 +90,11 @@ where the rows of \(X\) are per-sample feature sources, \(\widetilde{A}\) contai
   </article>
 </div>
 
-The regularizer acts on \(W_{\mathrm{eff}} = W_{\mathrm{ICA}}W_{\mathrm{white}}\), the complete linear operator applied to the centered observation. It is used as an empirical stabilizer rather than claimed as a universally optimal pointwise regularizer.
+The regularizer acts on $W_{\mathrm{eff}} = W_{\mathrm{ICA}}W_{\mathrm{white}}$, the complete linear operator applied to the centered observation. It is used as an empirical stabilizer rather than claimed as a universally optimal pointwise regularizer.
 
 <h2 id="evaluation">4. Evaluation</h2>
 
-The experiments cover CIFAR10, CIFAR100, STL10, and LFW using FC, ConvNet, ResNet18, and an ImageNet-pretrained ViT-B/16. Deletion batches contain \(n \in \{8,16,32\}\) forgotten samples, with ten batches evaluated in each reported setting.
+The experiments cover CIFAR10, CIFAR100, STL10, and LFW using FC, ConvNet, ResNet18, and an ImageNet-pretrained ViT-B/16. Deletion batches contain $n \in \{8,16,32\}$ forgotten samples, with ten batches evaluated in each reported setting.
 
 <div class="ssure-results">
   <article class="ssure-result">
