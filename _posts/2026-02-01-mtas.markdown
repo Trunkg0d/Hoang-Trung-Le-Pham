@@ -1,7 +1,8 @@
 ---
 layout: mtas_project
 title: "MTAS: A Temporal-Aware Multiview Graph Attention Framework for Early Rumor Detection on Social Media"
-date: 2026-12-12 00:00:00 +0700
+date: 2026-02-01 00:00:00 +0700
+display_date: "February 2026"
 description: "MTAS fuses semantic, structural, and temporal views of social data for accurate early rumor detection."
 reading_time: "7 min read"
 writing_order: 1

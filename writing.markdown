@@ -32,7 +32,7 @@ permalink: /writing/
         </div>
       </div>
       <div class="writing-copy">
-        <span class="article-date">{{ post.date | date: "%B %-d, %Y" }} · {{ post.reading_time }}</span>
+        <span class="article-date">{% if post.display_date %}{{ post.display_date }}{% else %}{{ post.date | date: "%B %-d, %Y" }}{% endif %} · {{ post.reading_time }}</span>
         <h2><a href="{{ post.url | relative_url }}">{{ post.title }}</a></h2>
         <p>{{ post.description }}</p>
       </div>
