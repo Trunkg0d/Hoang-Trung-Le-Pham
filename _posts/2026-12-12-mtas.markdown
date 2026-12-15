@@ -1,0 +1,178 @@
+---
+layout: mtas_project
+title: "MTAS: A Temporal-Aware Multiview Graph Attention Framework for Early Rumor Detection on Social Media"
+date: 2026-12-12 00:00:00 +0700
+description: "MTAS fuses semantic, structural, and temporal views of social data for accurate early rumor detection."
+reading_time: "7 min read"
+writing_order: 1
+status: published
+status_label: "Information Fusion · Q1"
+show_toc: false
+content_origin: near-slop
+content_origin_label: "Near Slop"
+content_origin_note: "Project page generated from the authors' paper and edited against the published manuscript"
+categories: research rumor-detection graph-neural-networks information-fusion
+permalink: /writing/mtas/
+image: /images/mtas/framework.png
+---
+
+<section class="ssure-tldr" id="tldr">
+  <h2>TL;DR</h2>
+  <ul>
+    <li>Rumor detection needs more than tweet text: propagation structure, user interactions, and timing all carry complementary evidence.</li>
+    <li>MTAS decomposes a global tweet–word–user graph and processes structural, semantic, and temporal views in parallel.</li>
+    <li>A subgraph-level attention mechanism learns how to combine these views for each source tweet.</li>
+    <li>MTAS reaches 92.9% accuracy on Twitter15 and 94.6% on Twitter16, while retaining over 90% accuracy within the first eight hours of propagation.</li>
+  </ul>
+</section>
+
+<h2 id="motivation">1. Motivation</h2>
+
+Rumors can spread before fact-checking catches up. Detecting them early is difficult because the strongest propagation cues—replies, retweets, and community reactions—are still sparse at the point when intervention matters most.
+
+Content-only models miss how a claim moves through a social network. Graph-only models capture interactions but can flatten the meaning of the text into node features. Existing hybrid approaches often omit propagation speed or represent time as a single summary value, making temporal evidence hard to integrate with richer semantic and structural representations.
+
+<div class="ssure-note">
+  <p><strong>Design question.</strong> How can a detector preserve distinct semantic, structural, and temporal signals, then combine them without forcing every view into the same representation?</p>
+</div>
+
+MTAS addresses this question with parallel encoders and an explicit fusion stage. The model keeps each view specialized long enough to learn useful evidence, then uses attention to assemble a final representation for rumor classification.
+
+<h2 id="multiview">2. Multiview evidence</h2>
+
+MTAS begins with a heterogeneous global graph $G=(V,E)$. Its nodes represent source tweets, words, and users; its edges connect tweets to words, words to contextual neighbors, and tweets to participating users. The graph is then decomposed into complementary views.
+
+<div class="ssure-pipeline">
+  <article class="ssure-step">
+    <span class="ssure-label">Structural view</span>
+    <h3>Tweet–word and tweet–user graphs</h3>
+    <p>Two subgraphs preserve content relations and social interaction patterns while allowing each relation type to be encoded separately.</p>
+  </article>
+  <article class="ssure-step">
+    <span class="ssure-label">Semantic view</span>
+    <h3>Textual encoder</h3>
+    <p>A domain-trained CBOW encoder represents the combined tweet text directly instead of treating language only as graph nodes.</p>
+  </article>
+  <article class="ssure-step">
+    <span class="ssure-label">Temporal view</span>
+    <h3>Propagation dynamics</h3>
+    <p>Normalized first differences between interaction delays capture how the conversation accelerates or slows over time.</p>
+  </article>
+</div>
+
+This decomposition matters in the early stage: even when one view is weak, the remaining views can still contribute evidence. The architecture does not require a single branch to carry the entire decision.
+
+<h2 id="method">3. MTAS</h2>
+
+<figure class="ssure-figure">
+  <img src="{{ '/images/mtas/framework.png' | relative_url }}" alt="MTAS architecture from global graph construction through parallel encoders, attention fusion, and rumor classification.">
+  <figcaption>MTAS constructs one global graph, separates it into specialized views, and fuses their representations before classification.</figcaption>
+</figure>
+
+<div class="ssure-pipeline mtas-pipeline">
+  <article class="ssure-step">
+    <span class="ssure-label">Step 1</span>
+    <h3>Construct</h3>
+    <p>Build a heterogeneous graph from source tweets, words, users, and their propagation relations.</p>
+  </article>
+  <article class="ssure-step">
+    <span class="ssure-label">Step 2</span>
+    <h3>Encode</h3>
+    <p>Process tweet–word, tweet–user, textual, and temporal signals through parallel specialized branches.</p>
+  </article>
+  <article class="ssure-step">
+    <span class="ssure-label">Step 3</span>
+    <h3>Attend and fuse</h3>
+    <p>Learn subgraph-level weights, combine the graph views, and concatenate semantic and temporal representations.</p>
+  </article>
+  <article class="ssure-step">
+    <span class="ssure-label">Step 4</span>
+    <h3>Classify</h3>
+    <p>Pass the fused representation through a feed-forward detector to predict the rumor category.</p>
+  </article>
+</div>
+
+The graph branch first aligns tweet–word and tweet–user embeddings in a common space. Node-level multi-head attention aggregates each node's neighborhood; subgraph-level attention then learns the relative importance of the two graph views rather than combining them with fixed weights.
+
+<figure class="ssure-figure">
+  <img src="{{ '/images/mtas/subgraph-attention.png' | relative_url }}" alt="Four stages of the MTAS subgraph attention network: projection, attention coefficients, aggregation, and multi-head concatenation.">
+  <figcaption>The subgraph attention network projects relation-specific features, calculates attention coefficients, aggregates neighbors, and combines multiple heads.</figcaption>
+</figure>
+
+<h2 id="evaluation">4. Evaluation</h2>
+
+The evaluation uses Twitter15 and Twitter16, two public rumor-detection benchmarks with four labels: non-rumor, false rumor, true rumor, and unverified rumor. MTAS is compared with representative NLP, graph, and hybrid systems under the same classification setting.
+
+<div class="ssure-results">
+  <article class="ssure-result">
+    <span>Twitter15 accuracy</span>
+    <strong>92.9%</strong>
+    <p>Up from 91.1% for the strongest previously reported comparator.</p>
+  </article>
+  <article class="ssure-result">
+    <span>Twitter16 accuracy</span>
+    <strong>94.6%</strong>
+    <p>Up from 93.7% for the strongest previously reported comparator.</p>
+  </article>
+  <article class="ssure-result">
+    <span>Early detection</span>
+    <strong>&gt;90%</strong>
+    <p>Accuracy within the first eight hours of rumor propagation.</p>
+  </article>
+</div>
+
+<div class="ssure-table-wrap">
+  <table class="ssure-table">
+    <thead>
+      <tr><th>Dataset</th><th>Prior best</th><th>MTAS</th><th>Gain</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Twitter15</td><td>91.1%</td><td><strong>92.9%</strong></td><td>+1.8 pp</td></tr>
+      <tr><td>Twitter16</td><td>93.7%</td><td><strong>94.6%</strong></td><td>+0.9 pp</td></tr>
+    </tbody>
+  </table>
+</div>
+
+The advantage is not limited to final accuracy. Under elapsed-time truncation, MTAS remains competitive when only the earliest interactions are visible. On Twitter15 it stays above 90% throughout the evaluated propagation window; on Twitter16 it begins near 91% and stabilizes around 90% during the first eight hours.
+
+<div class="mtas-figure-grid">
+  <figure class="ssure-figure">
+    <img src="{{ '/images/mtas/early-detection-twitter15.svg' | relative_url }}" alt="Early rumor detection accuracy over elapsed time on Twitter15.">
+    <figcaption>Elapsed-time evaluation on Twitter15.</figcaption>
+  </figure>
+  <figure class="ssure-figure">
+    <img src="{{ '/images/mtas/early-detection-twitter16.svg' | relative_url }}" alt="Early rumor detection accuracy over elapsed time on Twitter16.">
+    <figcaption>Elapsed-time evaluation on Twitter16.</figcaption>
+  </figure>
+</div>
+
+<h2 id="analysis">5. Component and efficiency analysis</h2>
+
+Ablations show that the three views contribute complementary information. Starting from graph-only accuracy, adding the textual branch produces the largest individual gain, while temporal features provide further improvement and more stable early-stage predictions. The complete fusion raises accuracy from 88.0% to 92.9% on Twitter15 and from 88.5% to 94.6% on Twitter16.
+
+<div class="ssure-table-wrap">
+  <table class="ssure-table">
+    <thead>
+      <tr><th>Dataset</th><th>Graph only</th><th>Graph + text</th><th>Full MTAS</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Twitter15</td><td>88.0%</td><td>91.3%</td><td><strong>92.9%</strong></td></tr>
+      <tr><td>Twitter16</td><td>88.5%</td><td>90.2%</td><td><strong>94.6%</strong></td></tr>
+    </tbody>
+  </table>
+</div>
+
+The domain-specific CBOW branch also offers a practical efficiency benefit. In the reported setup it reaches 94.57% accuracy on Twitter16 with a 585 MB framework memory footprint, while the evaluated transformer encoders use substantially more memory and perform worse in this task. Paired tests against the strongest baselines report statistically significant accuracy improvements on both datasets ($p<0.05$).
+
+<p><a href="https://doi.org/10.1016/j.inffus.2025.103598">Read the article in Information Fusion →</a></p>
+
+<h2 id="limitations">6. Scope and limitations</h2>
+
+MTAS demonstrates the value of multiview fusion, but the study has a clear scope:
+
+- The main evaluation covers Twitter15 and Twitter16, so transfer to newer platforms, languages, and interaction conventions remains to be established.
+- Temporal and user-interaction features depend on observed propagation; the earliest moments can still contain very little or noisy evidence.
+- The current model focuses on text and network structure rather than images or video attached to posts.
+- Constructing the heterogeneous graph requires access to interaction metadata that may be incomplete or restricted in a live platform.
+
+Future extensions can incorporate user credibility and history, follower relationships, and multimodal content while preserving the separation between specialized views that makes MTAS effective.
