@@ -37,6 +37,7 @@ layout: academic
         <h2 class="template-title">News</h2>
         <a class="text-link" href="{{ '/papers/' | relative_url }}">All publications</a>
       </div>
+      <div class="news-scroll-shell" data-news-scroll>
       <ol class="selected-list template-publications news-window" tabindex="0" aria-label="Recent news; scroll for older items">
         <li>
           <span class="publication-year">Dec 2026</span>
@@ -74,6 +75,80 @@ layout: academic
           </div>
         </li>
       </ol>
+        <div class="news-scrollbar" aria-hidden="true">
+          <div class="news-scroll-thumb"></div>
+        </div>
+      </div>
     </section>
   </div>
 </section>
+
+<script>
+  document.querySelectorAll('[data-news-scroll]').forEach(function (shell) {
+    const viewport = shell.querySelector('.news-window');
+    const track = shell.querySelector('.news-scrollbar');
+    const thumb = shell.querySelector('.news-scroll-thumb');
+    let dragging = false;
+    let pointerStart = 0;
+    let scrollStart = 0;
+
+    function metrics() {
+      const trackHeight = track.clientHeight;
+      const maxScroll = Math.max(0, viewport.scrollHeight - viewport.clientHeight);
+      const thumbHeight = Math.max(44, Math.min(trackHeight, trackHeight * viewport.clientHeight / viewport.scrollHeight));
+      return {
+        maxScroll: maxScroll,
+        thumbHeight: thumbHeight,
+        maxOffset: Math.max(0, trackHeight - thumbHeight)
+      };
+    }
+
+    function updateScrollbar() {
+      const values = metrics();
+      const offset = values.maxScroll ? values.maxOffset * viewport.scrollTop / values.maxScroll : 0;
+      thumb.style.height = values.thumbHeight + 'px';
+      thumb.style.transform = 'translateY(' + offset + 'px)';
+      track.hidden = values.maxScroll === 0;
+    }
+
+    viewport.addEventListener('scroll', updateScrollbar, { passive: true });
+    window.addEventListener('resize', updateScrollbar);
+
+    thumb.addEventListener('pointerdown', function (event) {
+      dragging = true;
+      pointerStart = event.clientY;
+      scrollStart = viewport.scrollTop;
+      thumb.setPointerCapture(event.pointerId);
+      thumb.classList.add('is-dragging');
+      event.preventDefault();
+    });
+
+    thumb.addEventListener('pointermove', function (event) {
+      if (!dragging) return;
+      const values = metrics();
+      if (!values.maxOffset) return;
+      viewport.scrollTop = scrollStart + (event.clientY - pointerStart) * values.maxScroll / values.maxOffset;
+    });
+
+    function stopDragging(event) {
+      if (!dragging) return;
+      dragging = false;
+      thumb.classList.remove('is-dragging');
+      if (thumb.hasPointerCapture(event.pointerId)) thumb.releasePointerCapture(event.pointerId);
+    }
+
+    thumb.addEventListener('pointerup', stopDragging);
+    thumb.addEventListener('pointercancel', stopDragging);
+
+    track.addEventListener('pointerdown', function (event) {
+      if (event.target === thumb) return;
+      const values = metrics();
+      if (!values.maxOffset) return;
+      const rect = track.getBoundingClientRect();
+      const targetOffset = Math.max(0, Math.min(values.maxOffset, event.clientY - rect.top - values.thumbHeight / 2));
+      viewport.scrollTo({ top: targetOffset * values.maxScroll / values.maxOffset, behavior: 'smooth' });
+    });
+
+    requestAnimationFrame(updateScrollbar);
+  });
+</script>
