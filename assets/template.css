@@ -364,8 +364,8 @@ main { min-height: calc(100vh - 135px); }
 .pub-venue { color: #495057; }
 .pub-link { display: inline-block; max-width: 100%; margin-top: .3rem; line-height: 1.35; overflow-wrap: anywhere; }
 .pub-tags {
-  display: grid;
-  grid-template-columns: repeat(2, max-content);
+  display: flex;
+  flex-wrap: wrap;
   align-content: start;
   align-items: start;
   justify-content: start;
