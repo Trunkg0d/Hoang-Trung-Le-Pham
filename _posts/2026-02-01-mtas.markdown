@@ -138,11 +138,11 @@ The advantage is not limited to final accuracy. Under elapsed-time truncation, M
 
 <div class="mtas-figure-grid">
   <figure class="ssure-figure">
-    <img src="{{ '/images/mtas/early-detection-twitter15.svg' | relative_url }}" alt="Early rumor detection accuracy over elapsed time on Twitter15.">
+    <img src="{{ '/images/mtas/early-detection-twitter15-cropped.svg' | relative_url }}" alt="Early rumor detection accuracy over elapsed time on Twitter15.">
     <figcaption>Elapsed-time evaluation on Twitter15.</figcaption>
   </figure>
   <figure class="ssure-figure">
-    <img src="{{ '/images/mtas/early-detection-twitter16.svg' | relative_url }}" alt="Early rumor detection accuracy over elapsed time on Twitter16.">
+    <img src="{{ '/images/mtas/early-detection-twitter16-cropped.svg' | relative_url }}" alt="Early rumor detection accuracy over elapsed time on Twitter16.">
     <figcaption>Elapsed-time evaluation on Twitter16.</figcaption>
   </figure>
 </div>

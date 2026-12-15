@@ -35,7 +35,7 @@ permalink: /papers/
         <span class="group-count" data-singular="publication" data-plural="publications">2 publications</span>
       </div>
       <div class="publication-list">
-        <article class="publication-card" data-tags="first-author multimodal-learning q1">
+        <article class="publication-card" data-published="2026-02-01" data-tags="first-author multimodal-learning q1">
           <span class="pub-code">J-1</span>
           <div class="pub-content">
             <h3>MTAS: A Temporal-Aware Multiview Graph Attention Framework for Early Rumor Detection on Social Media</h3>
@@ -46,7 +46,7 @@ permalink: /papers/
           <div class="pub-tags"><span class="tag tag-highlight">First author</span><span class="tag">Multimodal learning</span><span class="tag">Q1</span></div>
         </article>
 
-        <article class="publication-card" data-tags="co-author machine-unlearning ai-model-security q1">
+        <article class="publication-card" data-published="2026-07-01" data-tags="co-author machine-unlearning ai-model-security q1">
           <span class="pub-code">J-2</span>
           <div class="pub-content">
             <h3>ODFU: Off-Diagonal Correlation-Aware Federated Unlearning for Dropout Attack Defense in Federated Learning</h3>
@@ -65,7 +65,7 @@ permalink: /papers/
         <span class="group-count" data-singular="paper" data-plural="papers">6 papers</span>
       </div>
       <div class="publication-list">
-        <article class="publication-card" data-tags="first-author ai-model-security">
+        <article class="publication-card" data-published="2026-01-02" data-tags="first-author ai-model-security">
           <span class="pub-code">C-1</span>
           <div class="pub-content">
             <h3>A Dual-Layer Defense Mechanism for Dropout Attack in Wireless Link Estimation</h3>
@@ -76,7 +76,7 @@ permalink: /papers/
           <div class="pub-tags"><span class="tag tag-highlight">First author</span><span class="tag">AI model security</span></div>
         </article>
 
-        <article class="publication-card" data-tags="co-author ai-model-security">
+        <article class="publication-card" data-published="2026-01-01" data-tags="co-author ai-model-security">
           <span class="pub-code">C-2</span>
           <div class="pub-content">
             <h3>Investigating the Vulnerability of Deep Neural Network to Bit-Flip Attacks in Collaborative Inference Systems</h3>
@@ -87,7 +87,7 @@ permalink: /papers/
           <div class="pub-tags"><span class="tag tag-highlight">Co-author</span><span class="tag">AI model security</span></div>
         </article>
 
-        <article class="publication-card" data-tags="co-author ai-model-security">
+        <article class="publication-card" data-published="2025-08-01" data-tags="co-author ai-model-security">
           <span class="pub-code">C-3</span>
           <div class="pub-content">
             <h3>Dropout Attacks on Knowledge Distillation</h3>
@@ -98,7 +98,7 @@ permalink: /papers/
           <div class="pub-tags"><span class="tag tag-highlight">Co-author</span><span class="tag">AI model security</span></div>
         </article>
 
-        <article class="publication-card" id="flia" data-tags="first-author machine-unlearning ai-model-security">
+        <article class="publication-card" id="flia" data-published="2026-08-01" data-tags="first-author machine-unlearning ai-model-security">
           <span class="pub-code">C-4</span>
           <div class="pub-content">
             <h3>FLIA: Forgotten Label Inference Attacks Against Machine Unlearning in Smart City Systems</h3>
@@ -108,7 +108,7 @@ permalink: /papers/
           <div class="pub-tags"><span class="tag tag-highlight">First author</span><span class="tag">Machine unlearning</span><span class="tag">AI model security</span></div>
         </article>
 
-        <article class="publication-card" id="signalunlearn" data-tags="first-author machine-unlearning ai-model-security">
+        <article class="publication-card" id="signalunlearn" data-published="2026-10-01" data-tags="first-author machine-unlearning ai-model-security">
           <span class="pub-code">C-5</span>
           <div class="pub-content">
             <h3>SignalUnlearn: Privacy Auditing of Federated Unlearning for Collaborative Wireless Intelligence</h3>
@@ -118,7 +118,7 @@ permalink: /papers/
           <div class="pub-tags"><span class="tag tag-highlight">First author</span><span class="tag">Machine unlearning</span><span class="tag">AI model security</span></div>
         </article>
 
-        <article class="publication-card" id="s-sure" data-tags="first-author machine-unlearning ai-model-security core-a-star">
+        <article class="publication-card" id="s-sure" data-published="2026-12-13" data-tags="first-author machine-unlearning ai-model-security core-a-star">
           <span class="pub-code">C-6</span>
           <div class="pub-content">
             <h3>S-SURE: Recovering Multiple Forgotten Samples from Noisy Machine Unlearning</h3>
@@ -135,8 +135,23 @@ permalink: /papers/
 <script>
   document.addEventListener('DOMContentLoaded', function () {
     const buttons = Array.from(document.querySelectorAll('.filter-button'));
-    const publications = Array.from(document.querySelectorAll('.publication-card'));
     const groups = Array.from(document.querySelectorAll('.publication-group'));
+
+    groups.forEach(function (group) {
+      const list = group.querySelector('.publication-list');
+      const prefix = group.getAttribute('aria-labelledby') === 'journals-heading' ? 'J' : 'C';
+      const cards = Array.from(group.querySelectorAll('.publication-card')).sort(function (a, b) {
+        return (b.dataset.published || '').localeCompare(a.dataset.published || '');
+      });
+
+      cards.forEach(function (card, index) {
+        list.appendChild(card);
+        const code = card.querySelector('.pub-code');
+        if (code) code.textContent = `${prefix}-${index + 1}`;
+      });
+    });
+
+    const publications = Array.from(document.querySelectorAll('.publication-card'));
 
     buttons.forEach(function (button) {
       button.addEventListener('click', function () {

@@ -17,7 +17,7 @@ permalink: /writing/
 </header>
 
 <section class="shell writing-list">
-  {%- assign writing_posts = site.posts | sort: "writing_order" -%}
+  {%- assign writing_posts = site.posts | sort: "date" | reverse -%}
   <div class="writing-grid">
     {%- for post in writing_posts -%}
     {%- assign post_origin = post.content_origin | default: "human" -%}
